@@ -1,7 +1,7 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0"
+<project xmlns="http://maven.apache.org/POM/3.8.7"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
+    xsi:schemaLocation="http://maven.apache.org/POM/3.8.7 http://maven.apache.org/xsd/maven-3.8.7.xsd">
+    <modelVersion>3.8.7</modelVersion>
 
     <groupId>com.example</groupId>
     <artifactId>mindcircuitbatch13</artifactId>
@@ -11,13 +11,13 @@
 	<properties>
 		<docker.image.prefix>kammana</docker.image.prefix>
 		<sonar.host.url>http://18.222.215.195:9000/</sonar.host.url>
-
+                <sonar.token>squ_799d2e2e28ed2c689c6a6caea95f4634ff380ee3</sonar.token>
 	</properties>
 
 	<distributionManagement>
 		 <snapshotRepository>
 		    <id>NexusRepo</id>
-		    <url>http://100.25.155.112:8081/repository/mc-snapshot/</url>
+		    <url>http://18.222.215.195:8081/repository/mc-snapshot/</url>
 		 </snapshotRepository>
 		
 		<repository>
