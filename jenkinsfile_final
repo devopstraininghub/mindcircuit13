@@ -1,98 +1,71 @@
-pipeline {
-    agent any
-
-
-       tools {
-        maven 'maven3'
+pipeline { 
+   agent any 
+       tools { 
+          maven 'maven 3' 
+           } 
+   stages { 
+      stage('Checkout') { 
+            steps { 
+             echo 'Cloning GIT HUB Repo' 
+                git branch: 'main', url: 'https://github.com/Ashok-Cherukuri/mindcircuit13.git'
+            }   
+        } 
+ 
+        stage('SonarQube Scan') { 
+            steps { 
+                echo 'Scanning project' 
+                sh 'ls -ltr' 
+                sh ''' mvn sonar:sonar \\ 
+                      -Dsonar.host.url=http://18.222.215.195:9000 \\ 
+                      -Dsonar.login=squ_799d2e2e28ed2c689c6a6caea95f4634ff380ee3''' 
+            } 
+        } 
+ 
+        stage('Build Artifact') { 
+            steps { 
+                echo 'Build Artifact' 
+                sh 'mvn clean package' 
+            } 
+        } 
+ 
+        stage('Build Docker Image') { 
+            steps { 
+                echo 'Build Docker Image' 
+                sh 'docker build -t abc2kch/my-fourth-abc-image:${BUILD_NUMBER} .' 
+            } 
+        } 
+ 
+        stage('Push to Docker Hub') { 
+            steps { 
+                script { 
+                    withCredentials([string(credentialsId: 'dockerhub', variable: 'dockerhub')]) { 
+                        sh 'docker login -u abc2kch -p ${dockerhub}'
+         } 
+                    sh 'docker push abc2kch/my-fourth-abc-image:${BUILD_NUMBER}' 
+                    echo 'Pushed to Docker Hub' 
+                } 
+            } 
+        } 
+ 
+        stage('Update Deployment File') { 
+            environment { 
+                GIT_REPO_NAME = "mindcircuit13" 
+                GIT_USER_NAME = "Ashok-Cherukuri" 
+            } 
+            steps { 
+                echo 'Update Deployment File' 
+                withCredentials([string(credentialsId: 'ghabctoken', variable: 'ghabctoken')]) { 
+                    sh ''' 
+                        git config user.email "abc2kch@gmail.com" 
+                        git config user.name "Ashok-Cherukuri" 
+                        sed -i "s/my-fourth-abc-image:.*/my-fourth-abc-image:${BUILD_NUMBER}/g" 
+deploymentfiles/deployment.yml 
+                        git add . 
+                        git commit -m "Update deployment image to version ${BUILD_NUMBER}" 
+                        git push https://${ghabctoken}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main 
+                    ''' 
+                } 
+            } 
+        } 
     }
-
-    stages {
-      stage('checkout') {
-            steps {
-                echo 'Cloning GIT HUB Repo '
-				git branch: 'main', url: 'https://github.com/devopstraininghub/mindcircuit13.git'
-            }  
-        }
-		
-		
-		
-	 stage('sonar') {
-            steps {
-                echo 'scanning project'
-                sh 'ls -ltr'
-                
-                sh ''' mvn sonar:sonar \\
-                      -Dsonar.host.url=http://44.210.116.12:9000 \\
-                      -Dsonar.login=squ_a46b6947d43a812180415ff94219120d2ddebcea'''
-            }
-    	}
-		
-		
-		
-        stage('Build Artifact') {
-            steps {
-                echo 'Build Artifact'
-				sh 'mvn clean package'
-            }
-        }
-		
-		
-		
-        stage('Docker Image') {
-            steps {
-                echo 'Docker Image building'
-				sh 'docker build -t devopshubg333/batch13:${BUILD_NUMBER} .'
-            }
-        }
-		
-		
-       stage('Push to Dockerhub') {
-            steps {
-			 script {
-			withCredentials([string(credentialsId: 'dockerhub', variable: 'dockerhub')]) 
-			{
-            sh 'docker login -u devopshubg333 -p ${dockerhub}'
-			
-			 }
-			   sh 'docker push devopshubg333/batch13:${BUILD_NUMBER}'
-			   
-           
-				}
-				
-            }
-        }
-		
-		
-    stage('Update Deployment File') {
-		
-		 environment {
-            GIT_REPO_NAME = "mindcircuit13"
-            GIT_USER_NAME = "devopstraininghub"
-        }
-		
-            steps {
-                echo 'Update Deployment File'
-				withCredentials([string(credentialsId: 'githubtoken', variable: 'githubtoken')]) 
-				{
-                  sh '''
-                    git config user.email "gorekarmadhu@gmail.com"
-                    git config user.name "Madhu"
-                    BUILD_NUMBER=${BUILD_NUMBER}
-                    sed -i "s/batch13:.*/batch13:${BUILD_NUMBER}/g" deploymentfiles/deployment.yml
-                    git add .
-                    
-                    git commit -m "Update deployment image to version ${BUILD_NUMBER}"
-
-                    git push https://${githubtoken}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
-                '''
-				  
-                 }
-				
-            }
-        }
-		
-		
-			
-    }
-
 }
