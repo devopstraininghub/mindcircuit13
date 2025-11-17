@@ -5,7 +5,7 @@ pipeline {
     }
 
     stages {
-        stage('git') {
+        stage('g
             steps {
                 echo 'scm'
 				git branch: 'main', url: 'https://github.com/devopstraininghub/mindcircuit13.git'
